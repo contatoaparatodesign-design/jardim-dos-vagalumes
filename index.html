@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Aparato Design - Mapa</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="vendor/leaflet.css" />
+<link rel="stylesheet" href="vendor/MarkerCluster.css" />
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <header class="topbar">
+    <a href="https://www.aparatodesign.store/" target="_blank" rel="noopener" class="brand" title="Visitar Aparato Design">
+      <img src="img/logo.jpg" alt="Aparato Design" class="brand-logo" />
+      <div class="brand-text">
+        <h1>Aparato Design</h1>
+        <p class="brand-sub">Jardim dos Vagalumes</p>
+      </div>
+    </a>
+
+    <div class="stats" aria-live="polite">
+      <span class="stats-number" id="stats-count">0</span>
+      <span class="stats-label">lares iluminados</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="map"></div>
+
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-card">
+        <p class="empty-eyebrow">O mapa está apagado</p>
+        <h2>Nenhum lar iluminado ainda</h2>
+        <p>Em breve as primeiras luzes vão acender por aqui.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-tagline">Arquitetura, Ilustração e Design</span>
+    <nav class="footer-links">
+      <a href="https://www.aparatodesign.store/" target="_blank" rel="noopener">Loja</a>
+      <a href="https://www.aparatodesign.store/entregas-e-devolu%C3%A7%C3%B5es" target="_blank" rel="noopener">Entregas e devoluções</a>
+      <a href="https://www.instagram.com/aparato.design/" target="_blank" rel="noopener" class="footer-instagram">Instagram</a>
+    </nav>
+  </footer>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="vendor/firebase-bundle.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Aparato Design - Admin</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="vendor/leaflet.css" />
+<link rel="stylesheet" href="vendor/MarkerCluster.css" />
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <header class="topbar">
+    <a href="https://www.aparatodesign.store/" target="_blank" rel="noopener" class="brand" title="Visitar Aparato Design">
+      <img src="img/logo.jpg" alt="Aparato Design" class="brand-logo" />
+      <div class="brand-text">
+        <h1>Aparato Design</h1>
+        <p class="brand-sub">Jardim dos Vagalumes</p>
+      </div>
+    </a>
+
+    <div class="stats" aria-live="polite">
+      <span class="stats-number" id="stats-count">0</span>
+      <span class="stats-label">lares iluminados</span>
+    </div>
+
+    <div class="admin-controls">
+      <button id="btn-login" class="btn btn-ghost">Entrar como admin</button>
+      <button id="btn-products" class="btn btn-ghost hidden">Pontos de Luz</button>
+      <button id="btn-logout" class="btn btn-ghost hidden">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="map"></div>
+
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-card">
+        <p class="empty-eyebrow">O mapa está apagado</p>
+        <h2>Nenhum lar iluminado ainda</h2>
+        <p>Entre como admin, cadastre um Ponto de Luz no catálogo e depois use o botão "+" para acender o primeiro lar.</p>
+      </div>
+    </div>
+
+    <button id="fab-add-sale" class="fab hidden" title="Registrar Ponto de Luz" aria-label="Registrar Ponto de Luz">+</button>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-tagline">Arquitetura, Ilustração e Design</span>
+    <nav class="footer-links">
+      <a href="https://www.aparatodesign.store/" target="_blank" rel="noopener">Loja</a>
+      <a href="https://www.aparatodesign.store/entregas-e-devolu%C3%A7%C3%B5es" target="_blank" rel="noopener">Entregas e devoluções</a>
+      <a href="https://www.instagram.com/aparato.design/" target="_blank" rel="noopener" class="footer-instagram">Instagram</a>
+    </nav>
+  </footer>
+</div>
+
+<!-- ===== MODAL: LOGIN ===== -->
+<div id="modal-login" class="modal-overlay hidden">
+  <div class="modal-card modal-small">
+    <button class="modal-close" data-close="modal-login" aria-label="Fechar">×</button>
+    <p class="modal-eyebrow">Acesso restrito</p>
+    <h3>Entrar como admin</h3>
+    <form id="form-login">
+      <label class="field">
+        <span>E-mail</span>
+        <input type="email" id="login-email" autocomplete="username" required />
+      </label>
+      <label class="field">
+        <span>Senha</span>
+        <input type="password" id="login-password" autocomplete="current-password" required />
+      </label>
+      <p class="field-error hidden" id="login-error"></p>
+      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: ACENDER UM LAR ===== -->
+<div id="modal-sale" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="modal-sale" aria-label="Fechar">×</button>
+    <p class="modal-eyebrow">Nova luz no mapa</p>
+    <h3>Registrar Ponto de Luz</h3>
+
+    <form id="form-sale">
+      <label class="field">
+        <span>Qual Ponto de Luz</span>
+        <select id="sale-product" required></select>
+      </label>
+      <p class="field-hint hidden" id="sale-no-products">
+        Você ainda não tem Pontos de Luz cadastrados. <button type="button" id="btn-goto-products" class="link-btn">Cadastrar um Ponto de Luz</button>
+      </p>
+
+      <label class="field">
+        <span>Data em que acendeu</span>
+        <input type="date" id="sale-date" required />
+      </label>
+
+      <div class="location-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="address">Buscar endereço</button>
+        <button type="button" class="tab-btn" data-tab="map">Clicar no mapa</button>
+      </div>
+
+      <div class="tab-panel" data-panel="address">
+        <label class="field">
+          <span>Endereço, cidade ou local</span>
+          <div class="field-inline">
+            <input type="text" id="sale-address-input" placeholder="ex: Lisboa, Portugal" />
+            <button type="button" id="btn-geocode" class="btn btn-secondary">Buscar</button>
+          </div>
+        </label>
+        <p class="field-hint" id="geocode-status"></p>
+      </div>
+
+      <div class="tab-panel hidden" data-panel="map">
+        <p class="field-hint">Clique em qualquer ponto do mapa abaixo para posicionar a luz.</p>
+      </div>
+
+      <div id="mini-map" class="mini-map"></div>
+      <p class="coords-readout" id="coords-readout">Nenhum lar selecionado ainda</p>
+
+      <p class="field-error hidden" id="sale-error"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="btn-save-sale">Salvar Ponto de Luz</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: CATÁLOGO DE PONTOS DE LUZ ===== -->
+<div id="modal-products" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="modal-products" aria-label="Fechar">×</button>
+    <p class="modal-eyebrow">Catálogo</p>
+    <h3>Pontos de Luz</h3>
+
+    <div id="product-list" class="product-list"></div>
+
+    <button type="button" id="btn-new-product" class="btn btn-secondary btn-block">+ Novo Ponto de Luz</button>
+
+    <form id="form-product" class="hidden">
+      <hr class="divider" />
+      <input type="hidden" id="product-id" />
+      <label class="field">
+        <span>Nome do Ponto de Luz</span>
+        <input type="text" id="product-name" required />
+      </label>
+
+      <label class="field">
+        <span>Imagem — escolher do computador</span>
+        <input type="file" id="product-file" accept="image/*" class="file-input" />
+      </label>
+      <p class="field-hint" id="product-upload-status"></p>
+      <p class="field-hint">A foto é reduzida e guardada junto com o cadastro. Nada é enviado pra outro serviço.</p>
+
+      <p class="field-or">ou</p>
+
+      <label class="field">
+        <span>Colar um link público de imagem</span>
+        <input type="text" id="product-image" placeholder="https://..." />
+      </label>
+
+      <div class="image-preview-wrap">
+        <img id="product-image-preview" class="image-preview hidden" alt="Pré-visualização" />
+      </div>
+
+      <label class="field">
+        <span>Descrição (opcional)</span>
+        <textarea id="product-description" rows="2"></textarea>
+      </label>
+
+      <p class="field-error hidden" id="product-error"></p>
+      <div class="form-actions">
+        <button type="button" id="btn-cancel-product" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" id="btn-save-product" class="btn btn-primary">Salvar Ponto de Luz</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="vendor/firebase-bundle.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
