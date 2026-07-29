@@ -1,7 +1,7 @@
 # Jardim dos Vagalumes — Guia do Projeto
 
 > Documento de continuidade. Leia inteiro antes de mexer em qualquer arquivo.
-> Última atualização: 29/07/2026.
+> Última atualização: 29/07/2026 (regras endurecidas).
 
 ---
 
@@ -31,9 +31,11 @@ se fundem num maior com a contagem dentro quando se dá zoom out.
 | Projeto Firebase criado | Feito — `jardim-dos-vagalumes` |
 | `firebase-config.js` preenchido | Feito (chaves reais) |
 | Auth, Firestore e Regras | Em andamento pela cliente (passos 4–7, §10) |
-| Conta GitHub | **PENDENTE** |
-| Site no ar | **PENDENTE** |
-| Domínio autorizado no Auth | **PENDENTE — obrigatório, ver §11** |
+| Conta GitHub e Pages | Feito — `contatoaparatodesign-design` |
+| Site no ar | Feito |
+| Domínio autorizado no Auth | Feito |
+| Catálogo e primeiros lares | Cadastrados e funcionando |
+| Regras travadas por UID | Publicar a versão nova do `firestore-rules.txt` |
 
 As chaves já estão no `firebase-config.js`. O site passa a funcionar assim que o
 Firestore for criado e as regras publicadas.
@@ -104,6 +106,8 @@ aberta vê a luz acender sem recarregar.
 
 **Login** — Firebase Auth, e-mail/senha. `isAdmin()` = `!!auth.currentUser`.
 `onAuthStateChanged` chama `refreshAdminUI()`.
+No cliente isso só controla a interface. A permissão real está nas regras do
+Firestore, travadas por UID (§7 item 7).
 
 **Imagem** — `comprimirImagem()` reduz o lado maior pra 600px, JPEG 0.75, e
 devolve data URL (~70 KB) que é salvo dentro do documento. Upload e link são
@@ -154,6 +158,14 @@ respostas em listas objetivas. Fala português do Brasil.
    atividade; o mapa fica semanas quieto entre vendas e sairia do ar.
 6. **Não sugerir Vercel/Netlify no gratuito pra este caso.** O Hobby da Vercel
    proíbe uso comercial, e o site divulga produtos de uma loja.
+7. **Nunca voltar a regra pra `allow write: if request.auth != null`.** Com o
+   provedor de e-mail/senha ativo e a apiKey pública, qualquer pessoa poderia
+   criar conta no projeto e seria tratada como admin. A escrita é travada por
+   UID específico. Pra adicionar admin, acrescentar o UID na lista da função
+   `ehAdmin()`, nunca afrouxar a condição.
+8. **Nunca gravar endereço completo de cliente.** A leitura é pública: o campo
+   `endereco` fica visível pra qualquer visitante, com coordenada exata no pino.
+   Registrar só cidade ou bairro. É dado pessoal e há implicação de LGPD.
 
 ---
 
@@ -246,6 +258,10 @@ design.
 ---
 
 ## 13. Riscos conhecidos
+
+**Privacidade dos endereços.** Ver §7 item 8. Se a cliente cadastrar endereço
+completo, o site publica onde o comprador mora, junto com o que comprou e
+quando. Reforçar cidade/bairro sempre que o assunto voltar.
 
 **Nunca foi testado contra Firestore real.** O código está validado com dublê.
 Erros prováveis no primeiro acesso: regras não publicadas, banco não criado,
